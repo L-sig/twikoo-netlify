@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twikoo same-origin test</title>
+</head>
+<body>
+<h1>Twikoo 同源测试页</h1>
+<p>本页与评论后端同源（同在 g318-go.netlify.app），用于隔离跨域变量。</p>
+<div id="tcomment"></div>
+<script src="https://registry.npmmirror.com/twikoo/2.0.17/files/dist/twikoo.min.js"></script>
+<script>
+twikoo.init({
+  envId: "https://g318-go.netlify.app/.netlify/functions/twikoo",
+  el: "#tcomment",
+  lang: "zh-CN"
+});
+</script>
+</body>
+</html>
