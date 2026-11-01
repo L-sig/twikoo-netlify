@@ -1,13 +1,565 @@
-<html>
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>G318 川藏南线·骑行路书（公开版）</title>
+<style>
+:root{--bg:#0e1318;--panel:#161e26;--panel2:#1c2833;--line:#2a3a47;--text:#eef3f6;--muted:#9db0bd;--amber:#e8a33d;--amber2:#ffd28a;--green:#3ecf8e;--red:#ff7a6b;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+a{color:var(--amber2)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+.hero{padding:28px 0 8px}
+.kicker{font-size:13px;letter-spacing:.12em;color:var(--amber);font-weight:700}
+h1{font-size:32px;line-height:1.15;margin:8px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0 6px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)} h1{font-size:42px}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.note{background:#1a2416;border:1px solid #334a28;border-radius:12px;padding:12px 14px;font-size:14px;color:#d6e8c8;margin:14px 0}
+section{margin-top:28px}
+h2{font-size:22px;margin:0 0 6px}
+.hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+/* chart */
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.toolbar button{appearance:none;border:1px solid var(--line);background:#242f3b;color:var(--text);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
+.toolbar button:active{transform:scale(.97)}
+.zoomval{font-variant-numeric:tabular-nums;color:var(--amber2);font-weight:700;min-width:52px;text-align:center}
+.scroll{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;background:#121a22}
+#mainScroll{height:342px;max-height:342px}
+.scroll svg{display:block;max-width:none!important;max-height:none!important;flex:none}
+.chart-content{flex:none;margin:0;padding:0;line-height:0;max-width:none!important;transform-origin:0 0;will-change:transform}
+.chart-stage{flex:none;margin:0;padding:0;line-height:0;max-width:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* days */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.filters button.on{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:700}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.day.rest{background:#14201a;border-color:#2a4534}
+.day-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.day-id{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--amber);background:#2a2110;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.day.rest .day-id{color:var(--green);background:#163325}
+.route{font-size:17px;font-weight:700;line-height:1.35;margin-top:6px}
+.metrics{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:14px}
+.metrics b{color:#fff}
+.via{font-size:13.5px;color:var(--muted)}
+.via b{color:#cfe0ea;font-weight:600}
+.pass{display:inline-block;margin-top:8px;font-size:13px;background:#2b1f0d;color:var(--amber2);padding:4px 9px;border-radius:999px;margin-right:6px}
+.warn{margin-top:10px;font-size:13.5px;color:#ffd9d3;background:#2c1714;border:1px solid #5a2d26;padding:9px 11px;border-radius:10px}
+.rest-desc{font-size:14px;color:#cfe8d8;margin-top:8px}
+/* passes */
+.passes{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:999px;font-size:13.5px}
+.pill.top{border-color:var(--amber);color:var(--amber2);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--panel2)}
+.progress-banner{margin:18px 0 4px;background:linear-gradient(135deg,#1d2a18,#16241f);border:1px solid #3a5a2e;border-radius:16px;padding:16px 18px}
+.progress-banner h2{font-size:18px;margin:0 0 4px}
+.progress-banner .p-sub{color:#cfe8c8;font-size:14px;margin:0}
+.progress-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+.progress-stats div b{display:block;font-size:20px;line-height:1.1;color:#fff}
+.progress-stats div span{font-size:12.5px;color:#9db8a0}
+.timeline-empty,.comment-placeholder{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--muted);font-size:14.5px;text-align:center}
+.timeline-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.timeline-item h3{margin:0 0 6px;font-size:16px}
+.timeline-item .t-time{color:var(--muted);font-size:12.5px}
+.timeline-media{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timeline-media img{width:96px;height:96px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--line)}
+.timeline-media audio{width:100%;margin-top:6px}
+.done-badge{display:inline-block;background:#163325;color:var(--green);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.star-pop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;display:none;align-items:center;justify-content:center;padding:18px}
+.star-pop.open{display:flex}
+.star-pop-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:18px}
+.star-pop-card img{width:100%;border-radius:10px;margin-top:10px}
+.star-pop-card audio{width:100%;margin-top:10px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:92vh;border-radius:10px}
+.footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+/* overlay */
+.overlay{position:fixed;inset:0;background:#0a0e12;z-index:50;display:none;flex-direction:column}
+.overlay.open{display:flex}
+.overlay-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.overlay-bar button{border:1px solid var(--line);background:#242f3b;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px}
+.overlay-body{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.rot-wrap{transition:transform .3s ease;transform-origin:center center;width:100%;height:100%;flex:none}
+.rot-wrap.rot{transform:rotate(90deg)}
+.overlay .scroll{width:100%;height:100%;max-height:none}
+@media(prefers-reduced-motion:reduce){.rot-wrap{transition:none} html{scroll-behavior:auto}}
+</style>
 </head>
-
 <body>
-  <script type="text/javascript">
-    location.href = '/.netlify/functions/twikoo'
-  </script>
-</body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">G318 川藏南线 · 成都 → 拉萨 · 公开版</div>
+    <h1>2142 公里，翻过 14 座垭口去拉萨</h1>
+    <p class="sub">21 天骑行 + 4 天休整，约 25 天走完，另留 3–5 天天气 / 封路缓冲，合计约一个月。12 月下旬冬季出发：天短、垭口冷，这份路书按最终定稿（行者校准口径）整理。</p>
+    <div class="stats">
+      <div class="stat"><b>2142 km</b><span>全程 · 成都 → 拉萨</span></div>
+      <div class="stat"><b>21 + 4 天</b><span>骑行日 + 休整日</span></div>
+      <div class="stat"><b>↑ 28,110 m</b><span>累计爬升 · 行者口径</span></div>
+      <div class="stat"><b>↓ 23,710 m</b><span>累计下降 · 行者口径</span></div>
+    </div>
+    <div class="note">🛏 = 当晚落脚点。每段「途经」按先后顺序列镇 / 乡一级地名，到了地方先知道它叫什么，再自己去搜当地的人文历史。更细的村子骑行时用高德现看。</div>
+    <div class="progress-banner" id="progressBanner" aria-live="polite">
+      <h2>🚴 行程进度</h2>
+      <p class="p-sub" id="progressText">尚未出发 · 敬请期待 — 出发后，这里会同步他每天骑到哪儿了。</p>
+      <div class="progress-stats" id="progressStats" style="display:none">
+        <div><b id="pDone">0 / 21 天</b><span>已完成骑行日</span></div>
+        <div><b id="pKm">0 km</b><span>已骑累计</span></div>
+        <div><b id="pHere">成都</b><span>当前到达</span></div>
+        <div><b id="pNext">雅安</b><span>下一站</span></div>
+      </div>
+    </div>
+  </header>
 
+  <section id="profile">
+    <h2>海拔剖面</h2>
+    <p class="hint">横着滑看全程。可用 － / ＋ 放大到 300%，也支持双指捏合；点「全屏看图」后可用「旋转 90°」横着看。图上每个点都标了地名与海拔，点按可看是哪一天。图上的金色 ★ 是 Ha 在路上留下的标记，点开只能看，不能改。</p>
+    <div class="chart-card">
+      <div class="toolbar">
+        <button data-z="out" type="button">－ 缩小</button>
+        <span class="zoomval" data-zval>100%</span>
+        <button data-z="in" type="button">＋ 放大</button>
+        <button data-z="reset" type="button">重置</button>
+        <button id="openFs" type="button">⛶ 全屏看图</button>
+      </div>
+      <div class="scroll" id="mainScroll"><div id="mainChart"><div class="chart-stage" style="width:1900px;height:340px;max-width:none"><div class="chart-content" style="width:1900px;height:340px;max-width:none"><svg width="1900" height="340" viewBox="0 0 1900 340" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="G318 海拔剖面图" style="width:1900px;height:340px;max-width:none;max-height:none;display:block"><line x1="52" y1="278" x2="1880" y2="278" stroke="#2a3a47" stroke-width="1"/><text x="6" y="282" fill="#9db0bd" font-size="12">0m</text><line x1="52" y1="232.18181818181816" x2="1880" y2="232.18181818181816" stroke="#2a3a47" stroke-width="1"/><text x="6" y="236.18181818181816" fill="#9db0bd" font-size="12">1000m</text><line x1="52" y1="186.36363636363637" x2="1880" y2="186.36363636363637" stroke="#2a3a47" stroke-width="1"/><text x="6" y="190.36363636363637" fill="#9db0bd" font-size="12">2000m</text><line x1="52" y1="140.54545454545456" x2="1880" y2="140.54545454545456" stroke="#2a3a47" stroke-width="1"/><text x="6" y="144.54545454545456" fill="#9db0bd" font-size="12">3000m</text><line x1="52" y1="94.72727272727272" x2="1880" y2="94.72727272727272" stroke="#2a3a47" stroke-width="1"/><text x="6" y="98.72727272727272" fill="#9db0bd" font-size="12">4000m</text><line x1="52" y1="48.90909090909092" x2="1880" y2="48.90909090909092" stroke="#2a3a47" stroke-width="1"/><text x="6" y="52.90909090909092" fill="#9db0bd" font-size="12">5000m</text><line x1="52" y1="278" x2="1880" y2="278" stroke="#3d5265" stroke-width="1.2"/><line x1="52" y1="278" x2="52" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="52" y="304" fill="#d7e6f0" font-size="12.5" font-weight="600" text-anchor="middle">0</text><line x1="137.34080298786182" y1="278" x2="137.34080298786182" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="222.6816059757236" y1="278" x2="222.6816059757236" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="222.6816059757236" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">200</text><line x1="308.02240896358546" y1="278" x2="308.02240896358546" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="393.3632119514472" y1="278" x2="393.3632119514472" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="393.3632119514472" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">400</text><line x1="478.70401493930905" y1="278" x2="478.70401493930905" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="564.0448179271709" y1="278" x2="564.0448179271709" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="564.0448179271709" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">600</text><line x1="649.3856209150326" y1="278" x2="649.3856209150326" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="734.7264239028945" y1="278" x2="734.7264239028945" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="734.7264239028945" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">800</text><line x1="820.0672268907563" y1="278" x2="820.0672268907563" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="905.4080298786181" y1="278" x2="905.4080298786181" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="905.4080298786181" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">1000</text><line x1="990.7488328664798" y1="278" x2="990.7488328664798" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1076.0896358543419" y1="278" x2="1076.0896358543419" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="1076.0896358543419" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">1200</text><line x1="1161.4304388422036" y1="278" x2="1161.4304388422036" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1246.7712418300653" y1="278" x2="1246.7712418300653" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="1246.7712418300653" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">1400</text><line x1="1332.1120448179272" y1="278" x2="1332.1120448179272" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1417.452847805789" y1="278" x2="1417.452847805789" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="1417.452847805789" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">1600</text><line x1="1502.7936507936506" y1="278" x2="1502.7936507936506" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1588.1344537815125" y1="278" x2="1588.1344537815125" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="1588.1344537815125" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">1800</text><line x1="1673.4752567693743" y1="278" x2="1673.4752567693743" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1758.8160597572362" y1="278" x2="1758.8160597572362" y2="288" stroke="#cfe0ea" stroke-width="1.4"/><text x="1758.8160597572362" y="304" fill="#d7e6f0" font-size="12.5" font-weight="500" text-anchor="middle">2000</text><line x1="1844.156862745098" y1="278" x2="1844.156862745098" y2="284" stroke="#5a7186" stroke-width="1"/><line x1="1880" y1="278" x2="1880" y2="288" stroke="#ffd28a" stroke-width="1.6"/><text x="1880" y="304" fill="#ffd28a" font-size="12.5" font-weight="700" text-anchor="end">2142 km</text><text x="52" y="326" fill="#7f95a6" font-size="11" text-anchor="start">累计里程（km） · 每小格 100 km</text><polygon points="52.0,255.1 177.5,251.4 265.4,177.2 320.8,217.5 362.6,160.7 397.6,81.1 426.6,126.8 459.9,75.9 489.8,158.9 555.5,64.5 585.4,61.8 611.8,94.1 679.3,63.3 752.6,160.7 803.0,87.9 824.3,77.5 844.0,100.7 907.1,157.0 949.8,98.8 978.8,104.3 1033.4,43.0 1070.1,89.2 1106.0,64.6 1150.3,127.7 1191.3,73.0 1227.1,101.6 1337.2,153.4 1413.2,181.8 1472.9,123.1 1507.1,61.4 1537.8,145.1 1646.2,120.4 1752.0,83.3 1786.1,48.3 1822.0,102.1 1880.0,110.8 1880,278 52,278" fill="rgba(232,163,61,.13)"/><polyline points="52.0,255.1 177.5,251.4 265.4,177.2 320.8,217.5 362.6,160.7 397.6,81.1 426.6,126.8 459.9,75.9 489.8,158.9 555.5,64.5 585.4,61.8 611.8,94.1 679.3,63.3 752.6,160.7 803.0,87.9 824.3,77.5 844.0,100.7 907.1,157.0 949.8,98.8 978.8,104.3 1033.4,43.0 1070.1,89.2 1106.0,64.6 1150.3,127.7 1191.3,73.0 1227.1,101.6 1337.2,153.4 1413.2,181.8 1472.9,123.1 1507.1,61.4 1537.8,145.1 1646.2,120.4 1752.0,83.3 1786.1,48.3 1822.0,102.1 1880.0,110.8" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linejoin="round"/><g><circle cx="52" cy="255.0909090909091" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>成都 500m · D1 起点</title></circle><text x="52" y="245.0909090909091" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">成都</text><text x="52" y="275.0909090909091" fill="#9db0bd" font-size="11.5" text-anchor="middle">500m</text></g><g><circle cx="177.45098039215688" cy="251.42545454545456" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>雅安 580m · D1</title></circle><text x="177.45098039215688" y="241.42545454545456" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">雅安</text><text x="177.45098039215688" y="271.42545454545456" fill="#9db0bd" font-size="11.5" text-anchor="middle">580m</text></g><g><circle cx="265.3520074696545" cy="177.2" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>二郎山隧道 2200m · D2</title></circle><text x="265.3520074696545" y="167.2" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">二郎山隧道</text><text x="265.3520074696545" y="197.2" fill="#9db0bd" font-size="11.5" text-anchor="middle">2200m</text></g><g><circle cx="320.8235294117647" cy="217.52" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>泸定 1320m · D2</title></circle><text x="320.8235294117647" y="207.52" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">泸定</text><text x="320.8235294117647" y="237.52" fill="#9db0bd" font-size="11.5" text-anchor="middle">1320m</text></g><g><circle cx="362.640522875817" cy="160.70545454545456" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>康定 2560m · D3 · 休整</title></circle><text x="362.640522875817" y="150.70545454545456" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">康定</text><text x="362.640522875817" y="193.70545454545456" fill="#9db0bd" font-size="11.5" text-anchor="middle">2560m</text></g><g><circle cx="397.6302521008403" cy="81.07345454545455" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>折多山 4298m · D4</title></circle><line x1="397.6302521008403" y1="73.07345454545455" x2="397.6302521008403" y2="59.07345454545455" stroke="#5a7186" stroke-width="1"/><text x="397.6302521008403" y="56.07345454545455" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">折多山</text><text x="397.6302521008403" y="101.07345454545455" fill="#9db0bd" font-size="11.5" text-anchor="middle">4298m</text></g><g><circle cx="426.64612511671334" cy="126.80000000000001" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>新都桥 3300m · D4</title></circle><text x="426.64612511671334" y="116.80000000000001" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">新都桥</text><text x="426.64612511671334" y="159.8" fill="#9db0bd" font-size="11.5" text-anchor="middle">3300m</text></g><g><circle cx="459.9290382819795" cy="75.85018181818181" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>高尔寺山 4412m · D5</title></circle><line x1="459.9290382819795" y1="67.85018181818181" x2="459.9290382819795" y2="53.85018181818181" stroke="#5a7186" stroke-width="1"/><text x="459.9290382819795" y="50.85018181818181" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">高尔寺山</text><text x="459.9290382819795" y="95.85018181818181" fill="#9db0bd" font-size="11.5" text-anchor="middle">4412m</text></g><g><circle cx="489.7983193277311" cy="158.87272727272727" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>雅江 2600m · D5</title></circle><text x="489.7983193277311" y="148.87272727272727" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">雅江</text><text x="489.7983193277311" y="191.87272727272727" fill="#9db0bd" font-size="11.5" text-anchor="middle">2600m</text></g><g><circle cx="555.5107376283847" cy="64.5330909090909" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>剪子弯山 4659m · D6</title></circle><text x="555.5107376283847" y="54.5330909090909" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">剪子弯山</text><text x="555.5107376283847" y="84.5330909090909" fill="#9db0bd" font-size="11.5" text-anchor="middle">4659m</text></g><g><circle cx="585.3800186741364" cy="61.82981818181818" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>卡子拉山 4718m · D6</title></circle><line x1="585.3800186741364" y1="53.82981818181818" x2="585.3800186741364" y2="39.82981818181818" stroke="#5a7186" stroke-width="1"/><text x="585.3800186741364" y="36.82981818181818" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">卡子拉山</text><text x="585.3800186741364" y="94.82981818181818" fill="#9db0bd" font-size="11.5" text-anchor="middle">4718m</text></g><g><circle cx="611.8356676003735" cy="94.08581818181818" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>理塘 4014m · D6</title></circle><text x="611.8356676003735" y="84.08581818181818" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">理塘</text><text x="611.8356676003735" y="114.08581818181818" fill="#9db0bd" font-size="11.5" text-anchor="middle">4014m</text></g><g><circle cx="679.2549019607843" cy="63.341818181818184" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>海子山 4685m · D7</title></circle><text x="679.2549019607843" y="53.341818181818184" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">海子山</text><text x="679.2549019607843" y="83.34181818181818" fill="#9db0bd" font-size="11.5" text-anchor="middle">4685m</text></g><g><circle cx="752.6479925303455" cy="160.70545454545456" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>巴塘 2560m · D7 · 休整</title></circle><text x="752.6479925303455" y="150.70545454545456" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">巴塘</text><text x="752.6479925303455" y="180.70545454545456" fill="#9db0bd" font-size="11.5" text-anchor="middle">2560m</text></g><g><circle cx="802.9990662931839" cy="87.85454545454546" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>宗拉山 4150m · D8</title></circle><text x="802.9990662931839" y="77.85454545454546" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">宗拉山</text><text x="802.9990662931839" y="107.85454545454546" fill="#9db0bd" font-size="11.5" text-anchor="middle">4150m</text></g><g><circle cx="824.3342670401494" cy="77.49963636363637" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>拉乌山 4376m · D8</title></circle><line x1="824.3342670401494" y1="69.49963636363637" x2="824.3342670401494" y2="55.49963636363637" stroke="#5a7186" stroke-width="1"/><text x="824.3342670401494" y="52.49963636363637" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">拉乌山</text><text x="824.3342670401494" y="110.49963636363637" fill="#9db0bd" font-size="11.5" text-anchor="middle">4376m</text></g><g><circle cx="843.9626517273576" cy="100.68363636363637" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>芒康 3870m · D8</title></circle><line x1="843.9626517273576" y1="92.68363636363637" x2="843.9626517273576" y2="78.68363636363637" stroke="#5a7186" stroke-width="1"/><text x="843.9626517273576" y="75.68363636363637" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">芒康</text><text x="843.9626517273576" y="133.68363636363637" fill="#9db0bd" font-size="11.5" text-anchor="middle">3870m</text></g><g><circle cx="907.1148459383753" cy="157.04" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>如美 2640m · D9</title></circle><text x="907.1148459383753" y="147.04" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">如美</text><text x="907.1148459383753" y="177.04" fill="#9db0bd" font-size="11.5" text-anchor="middle">2640m</text></g><g><circle cx="949.7852474323062" cy="98.80509090909091" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>觉巴山 3911m · D10</title></circle><text x="949.7852474323062" y="88.80509090909091" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">觉巴山</text><text x="949.7852474323062" y="131.8050909090909" fill="#9db0bd" font-size="11.5" text-anchor="middle">3911m</text></g><g><circle cx="978.8011204481792" cy="104.3490909090909" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>左贡 3790m · D10</title></circle><line x1="978.8011204481792" y1="96.3490909090909" x2="978.8011204481792" y2="82.3490909090909" stroke="#5a7186" stroke-width="1"/><text x="978.8011204481792" y="79.3490909090909" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">左贡</text><text x="978.8011204481792" y="124.3490909090909" fill="#9db0bd" font-size="11.5" text-anchor="middle">3790m</text></g><g><circle cx="1033.4192343604109" cy="42.95272727272727" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>东达山 5130m · D11 ★最高</title></circle><text x="1033.4192343604109" y="32.95272727272727" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">东达山</text><text x="1033.4192343604109" y="62.95272727272727" fill="#9db0bd" font-size="11.5" text-anchor="middle">5130m</text></g><g><circle cx="1070.1157796451914" cy="89.2290909090909" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>邦达 4120m · D11</title></circle><line x1="1070.1157796451914" y1="81.2290909090909" x2="1070.1157796451914" y2="67.2290909090909" stroke="#5a7186" stroke-width="1"/><text x="1070.1157796451914" y="64.2290909090909" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">邦达</text><text x="1070.1157796451914" y="122.2290909090909" fill="#9db0bd" font-size="11.5" text-anchor="middle">4120m</text></g><g><circle cx="1105.9589169000933" cy="64.57890909090908" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>业拉山 4658m · D12</title></circle><text x="1105.9589169000933" y="54.57890909090908" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">业拉山</text><text x="1105.9589169000933" y="84.57890909090908" fill="#9db0bd" font-size="11.5" text-anchor="middle">4658m</text></g><g><circle cx="1150.3361344537814" cy="127.71636363636365" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>八宿 3280m · D12</title></circle><text x="1150.3361344537814" y="117.71636363636365" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">八宿</text><text x="1150.3361344537814" y="160.71636363636367" fill="#9db0bd" font-size="11.5" text-anchor="middle">3280m</text></g><g><circle cx="1191.2997198879552" cy="72.96363636363637" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>安久拉山 4475m · D13</title></circle><line x1="1191.2997198879552" y1="64.96363636363637" x2="1191.2997198879552" y2="50.96363636363637" stroke="#5a7186" stroke-width="1"/><text x="1191.2997198879552" y="47.96363636363637" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">安久拉山</text><text x="1191.2997198879552" y="92.96363636363637" fill="#9db0bd" font-size="11.5" text-anchor="middle">4475m</text></g><g><circle cx="1227.1428571428573" cy="101.60000000000001" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>然乌 3850m · D13</title></circle><text x="1227.1428571428573" y="91.60000000000001" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">然乌</text><text x="1227.1428571428573" y="134.60000000000002" fill="#9db0bd" font-size="11.5" text-anchor="middle">3850m</text></g><g><circle cx="1337.2324929971987" cy="153.37454545454545" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>波密 2720m · D14 · 休整</title></circle><text x="1337.2324929971987" y="143.37454545454545" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">波密</text><text x="1337.2324929971987" y="173.37454545454545" fill="#9db0bd" font-size="11.5" text-anchor="middle">2720m</text></g><g><circle cx="1413.185807656396" cy="181.78181818181818" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>通麦 2100m · D15</title></circle><text x="1413.185807656396" y="171.78181818181818" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">通麦</text><text x="1413.185807656396" y="201.78181818181818" fill="#9db0bd" font-size="11.5" text-anchor="middle">2100m</text></g><g><circle cx="1472.9243697478992" cy="123.13454545454546" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>鲁朗 3380m · D16</title></circle><text x="1472.9243697478992" y="113.13454545454546" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">鲁朗</text><text x="1472.9243697478992" y="143.13454545454545" fill="#9db0bd" font-size="11.5" text-anchor="middle">3380m</text></g><g><circle cx="1507.0606909430437" cy="61.37163636363636" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>色季拉山 4728m · D17</title></circle><line x1="1507.0606909430437" y1="53.37163636363636" x2="1507.0606909430437" y2="39.37163636363636" stroke="#5a7186" stroke-width="1"/><text x="1507.0606909430437" y="36.37163636363636" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">色季拉山</text><text x="1507.0606909430437" y="94.37163636363636" fill="#9db0bd" font-size="11.5" text-anchor="middle">4728m</text></g><g><circle cx="1537.783380018674" cy="145.12727272727273" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>林芝 2900m · D17 · 休整</title></circle><text x="1537.783380018674" y="135.12727272727273" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">林芝</text><text x="1537.783380018674" y="165.12727272727273" fill="#9db0bd" font-size="11.5" text-anchor="middle">2900m</text></g><g><circle cx="1646.1661998132586" cy="120.38545454545454" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>工布江达 3440m · D18</title></circle><text x="1646.1661998132586" y="110.38545454545454" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">工布江达</text><text x="1646.1661998132586" y="140.38545454545454" fill="#9db0bd" font-size="11.5" text-anchor="middle">3440m</text></g><g><circle cx="1751.9887955182073" cy="83.27272727272728" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>松多 4250m · D19</title></circle><text x="1751.9887955182073" y="73.27272727272728" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">松多</text><text x="1751.9887955182073" y="103.27272727272728" fill="#9db0bd" font-size="11.5" text-anchor="middle">4250m</text></g><g><circle cx="1786.1251167133519" cy="48.31345454545456" r="5" fill="#ff7a6b" stroke="#0e1318" stroke-width="1.5"><title>米拉山 5013m · D20</title></circle><line x1="1786.1251167133519" y1="40.31345454545456" x2="1786.1251167133519" y2="26.31345454545456" stroke="#5a7186" stroke-width="1"/><text x="1786.1251167133519" y="23.31345454545456" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">米拉山</text><text x="1786.1251167133519" y="81.31345454545456" fill="#9db0bd" font-size="11.5" text-anchor="middle">5013m</text></g><g><circle cx="1821.968253968254" cy="102.05818181818181" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>墨竹工卡 3840m · D20</title></circle><text x="1821.968253968254" y="92.05818181818181" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">墨竹工卡</text><text x="1821.968253968254" y="122.05818181818181" fill="#9db0bd" font-size="11.5" text-anchor="middle">3840m</text></g><g><circle cx="1880" cy="110.76363636363635" r="4.5" fill="#3ecf8e" stroke="#0e1318" stroke-width="1.5"><title>拉萨 3650m · D21 终点</title></circle><text x="1880" y="100.76363636363635" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">拉萨</text><text x="1880" y="130.76363636363635" fill="#9db0bd" font-size="11.5" text-anchor="middle">3650m</text></g></svg></div></div></div></div>
+      <div class="legend"><span><i style="background:#e8a33d"></i>海拔线</span><span><i style="background:#3ecf8e"></i>落脚点 🛏</span><span><i style="background:#ff7a6b"></i>垭口</span><span>最高点：东达山 5130 m（D11）</span></div>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <h2>行程动态</h2>
+    <p class="hint">Ha 在旅途中发布的打卡、备注、照片和语音，会同步到这里（非实时，他确认后更新）。访客只能看，不能修改。</p>
+    <div id="timelineList"><div class="timeline-empty">上路后，这里会同步他的打卡、备注和照片。</div></div>
+  </section>
+
+  <section>
+    <h2>逐日行程</h2>
+    <p class="hint">🛏 = 当晚落脚点。休整日不计里程，穿插在骑行日之间。</p>
+    <div class="filters">
+      <button class="on" data-f="all" type="button">全部 25 天</button>
+      <button data-f="ride" type="button">只看骑行日</button>
+      <button data-f="rest" type="button">只看休整日</button>
+    </div>
+    <div class="grid" id="dayGrid"></div>
+  </section>
+
+  <section>
+    <h2>主要垭口（按顺序）</h2>
+    <p class="hint">二郎山为隧道，其余为翻越 / 隧道垭口，海拔为约数。</p>
+    <div class="passes" id="passList"></div>
+  </section>
+
+  <section>
+    <h2>为什么在这 4 天休整？为什么不放在高镇？</h2>
+    <div class="grid">
+      <div class="day rest"><div class="route">康定 2560 m</div><p class="rest-desc">扛完 D2 的 168 km 长天后缓冲，也是冲 4400 m+ 垭口前的海拔适应点。</p></div>
+      <div class="day rest"><div class="route">巴塘 2560 m</div><p class="rest-desc">进藏前最后一个低海拔县城，睡个好觉、整车补给；之后一晚就睡到 3870 m 的芒康。</p></div>
+      <div class="day rest"><div class="route">波密 2720 m</div><p class="rest-desc">全程中点回血。前面刚熬过东达山 5130 m 和连续 3800–4100 m 的夜。</p></div>
+      <div class="day rest"><div class="route">林芝 2900 m</div><p class="rest-desc">最后一个市级补给点。之后是松多 4250 m 全程最高一夜和米拉山 5013 m。</p></div>
+    </div>
+    <p style="color:var(--muted);font-size:14.5px;margin-top:14px">不放在理塘（4014 m）、邦达（4120 m）这类高镇，是因为 4000 m 左右睡眠会被高原呼吸紊乱和夜尿打碎，肌肉恢复与糖原回补变慢，食欲和消化受抑制，再叠加寒冷干燥、冬季服务有限——在高处「休整」反而恢复不了。休整必须落在低海拔、能睡整觉、能吃好、能补给的地方。</p>
+  </section>
+
+  <section>
+    <h2>冬季提醒</h2>
+    <table>
+      <tr><th style="width:110px">时段</th><th>注意</th></tr>
+      <tr><td><b>D2</b></td><td>雅安 → 泸定 168 km，校准后最长的一天之一。冬季天短，必须早出发（此安排已定，不拆分）。</td></tr>
+      <tr><td><b>D6</b></td><td>雅江 → 理塘 143 km，全程爬升最大的一天（↑2920 m），连过剪子弯、卡子拉。</td></tr>
+      <tr><td><b>D11</b></td><td>东达山 5130 m 全线最高，冬季垭口风大、易积雪结冰，预留推车与保暖时间。</td></tr>
+      <tr><td><b>D19–D20</b></td><td>松多落脚 4250 m 注意保暖；次日翻米拉山 5013 m，是最后一座大山。</td></tr>
+      <tr><td><b>全程</b></td><td>另留 3–5 天天气 / 封路缓冲；海拔为约数，爬升 / 下降为行者路书 #5375088 校准口径（×1.40）。</td></tr>
+    </table>
+  </section>
+
+  <section id="visitor-comments">
+    <h2>访客留言</h2>
+    <p class="hint">想对 Ha 说句话，就留在这里。</p>
+    <div id="tcomment"></div>
+  </section>
+
+  <footer class="footer">
+    <p>数据来源：318 路书文字版 · 最终定稿（里程按公开路书累计里程校准，各段相加 = 2142 km；校准变化最大的三段：D2 120→168 km、D7 175→165 km、D19 110→124 km）。</p>
+    <p>这是 Ha 的公开行程页，内容由他在旅途中更新，访客可在最下方留言。此文件可另存为单个 .html，在手机上离线打开。</p>
+  </footer>
+</div>
+
+<div class="star-pop" id="starPop" role="dialog" aria-label="图上标记详情"><div class="star-pop-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h3 style="margin:0" id="starPopTitle">★ Ha 的标记</h3><button type="button" id="starPopClose" style="border:1px solid var(--line);background:#242f3b;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer">✕ 关闭</button></div><p class="t-time" id="starPopTime" style="color:var(--muted);font-size:12.5px"></p><div id="starPopBody" style="font-size:15px;white-space:pre-wrap"></div><div id="starPopMedia"></div></div></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="动态照片大图"></div>
+
+<!-- Fullscreen overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-label="全屏海拔图">
+  <div class="overlay-bar">
+    <button id="rotBtn" type="button">⟳ 旋转 90°</button>
+    <button data-z="out" type="button">－</button>
+    <span class="zoomval" data-zval>100%</span>
+    <button data-z="in" type="button">＋</button>
+    <button data-z="reset" type="button">重置</button>
+    <button id="closeFs" type="button">✕ 关闭</button>
+    <span style="color:var(--muted);font-size:13px">旋转后把手机横过来拿，图沿长边铺满</span>
+  </div>
+  <div class="overlay-body"><div class="rot-wrap" id="rotWrap"><div class="scroll" id="fsScroll"><div id="fsChart"></div></div></div></div>
+</div>
+
+<script>
+/* ============================================================
+   公开版同步配置 — 下次同步只改这里，不要动页面结构
+   ------------------------------------------------------------
+   访客留言走 Twikoo（2.0.17）：后端是 Netlify 函数
+   https://g318-go.netlify.app/.netlify/functions/twikoo
+   （MongoDB Atlas 存储），前端脚本先走 npmmirror 国内镜像、失败回退 jsdelivr。
+
+   OWNER_SNAPSHOT: 互动版数据的只读快照，字段与互动版 getstate 对齐：
+     doneDays:   string[]  已打卡的骑行日 id，如 ["D1","D2"]
+     dayNotes:   { [dayId]: { text:string, media: Media[] } }
+     comments:   [{ text:string, time:string, media: Media[] }]  // Ha 的留言板留言，按时间
+     mapComments:[{ posX:number(0-1), posY:number(0-1), text:string,
+                    time:string, placeLabel?:string, media: Media[] }]
+     Media = { type:"image"|"audio", url?:string, dataUri?:string, caption?:string }
+   同步方法：从互动版 getstate 取最新数据，整体替换 OWNER_SNAPSHOT 后重新发布。
+   ============================================================ */
+var OWNER_SNAPSHOT = {
+  "doneDays": [],
+  "dayNotes": {},
+  "comments": [],
+  "mapComments": []
+};
+var STOPS=[
+ {km:0,name:"成都",elev:500,type:"sleep",day:"D1 起点"},
+ {km:147,name:"雅安",elev:580,type:"sleep",day:"D1"},
+ {km:250,name:"二郎山隧道",elev:2200,type:"pass",day:"D2"},
+ {km:315,name:"泸定",elev:1320,type:"sleep",day:"D2"},
+ {km:364,name:"康定",elev:2560,type:"sleep",day:"D3 · 休整"},
+ {km:405,name:"折多山",elev:4298,type:"pass",day:"D4"},
+ {km:439,name:"新都桥",elev:3300,type:"sleep",day:"D4"},
+ {km:478,name:"高尔寺山",elev:4412,type:"pass",day:"D5"},
+ {km:513,name:"雅江",elev:2600,type:"sleep",day:"D5"},
+ {km:590,name:"剪子弯山",elev:4659,type:"pass",day:"D6"},
+ {km:625,name:"卡子拉山",elev:4718,type:"pass",day:"D6"},
+ {km:656,name:"理塘",elev:4014,type:"sleep",day:"D6"},
+ {km:735,name:"海子山",elev:4685,type:"pass",day:"D7"},
+ {km:821,name:"巴塘",elev:2560,type:"sleep",day:"D7 · 休整"},
+ {km:880,name:"宗拉山",elev:4150,type:"pass",day:"D8"},
+ {km:905,name:"拉乌山",elev:4376,type:"pass",day:"D8"},
+ {km:928,name:"芒康",elev:3870,type:"sleep",day:"D8"},
+ {km:1002,name:"如美",elev:2640,type:"sleep",day:"D9"},
+ {km:1052,name:"觉巴山",elev:3911,type:"pass",day:"D10"},
+ {km:1086,name:"左贡",elev:3790,type:"sleep",day:"D10"},
+ {km:1150,name:"东达山",elev:5130,type:"pass",day:"D11 ★最高"},
+ {km:1193,name:"邦达",elev:4120,type:"sleep",day:"D11"},
+ {km:1235,name:"业拉山",elev:4658,type:"pass",day:"D12"},
+ {km:1287,name:"八宿",elev:3280,type:"sleep",day:"D12"},
+ {km:1335,name:"安久拉山",elev:4475,type:"pass",day:"D13"},
+ {km:1377,name:"然乌",elev:3850,type:"sleep",day:"D13"},
+ {km:1506,name:"波密",elev:2720,type:"sleep",day:"D14 · 休整"},
+ {km:1595,name:"通麦",elev:2100,type:"sleep",day:"D15"},
+ {km:1665,name:"鲁朗",elev:3380,type:"sleep",day:"D16"},
+ {km:1705,name:"色季拉山",elev:4728,type:"pass",day:"D17"},
+ {km:1741,name:"林芝",elev:2900,type:"sleep",day:"D17 · 休整"},
+ {km:1868,name:"工布江达",elev:3440,type:"sleep",day:"D18"},
+ {km:1992,name:"松多",elev:4250,type:"sleep",day:"D19"},
+ {km:2032,name:"米拉山",elev:5013,type:"pass",day:"D20"},
+ {km:2074,name:"墨竹工卡",elev:3840,type:"sleep",day:"D20"},
+ {km:2142,name:"拉萨",elev:3650,type:"sleep",day:"D21 终点"}
+];
+var DAYS=[
+ {id:"D1",type:"ride",route:"成都 → 🛏雅安",km:147,up:110,down:0,via:"温江、崇州、大邑、邛崃、名山"},
+ {id:"D2",type:"ride",route:"雅安 → 🛏泸定",km:168,up:2270,down:1240,via:"天全县、新沟村、甘谷地村",pass:"二郎山隧道 2200",warn:"校准后最长的一天之一（原估 120 km），冬季天短，必须早出发。已定不拆分。"},
+ {id:"D3",type:"ride",route:"泸定 → 🛏康定",km:49,up:1740,down:0,via:"瓦斯沟、冷竹关村"},
+ {id:"休整",type:"rest",route:"🛏康定",desc:"适应海拔、补给。2560 m 睡整觉，为折多山 4298 m 做准备。"},
+ {id:"D4",type:"ride",route:"康定 → 🛏新都桥",km:75,up:2440,down:1400,via:"折多塘村",pass:"折多山 4298"},
+ {id:"D5",type:"ride",route:"新都桥 → 🛏雅江",km:74,up:1560,down:2490,via:"瓦泽乡、八角楼乡",pass:"高尔寺山 4412（隧道）"},
+ {id:"D6",type:"ride",route:"雅江 → 🛏理塘",km:143,up:2920,down:990,via:"相克宗村",pass:"剪子弯山 4659（隧道） · 卡子拉山 4718",warn:"全程爬升最大的一天。"},
+ {id:"D7",type:"ride",route:"理塘 → 🛏巴塘",km:165,up:940,down:2980,via:"禾尼乡、茶洛乡",pass:"海子山 4685",warn:"全程下降最大的一天，长下坡注意刹车与保暖。"},
+ {id:"休整",type:"rest",route:"🛏巴塘",desc:"低海拔 2560 m 睡个好觉再进藏，整车补给。"},
+ {id:"D8",type:"ride",route:"巴塘 → 🛏芒康",km:107,up:2550,down:710,via:"竹巴龙乡（金沙江）",pass:"宗拉山 4150 · 拉乌山 4376"},
+ {id:"D9",type:"ride",route:"芒康 → 🛏如美",km:74,up:0,down:1730,via:"海通沟",warn:"下到澜沧江边 2640 m。"},
+ {id:"D10",type:"ride",route:"如美 → 🛏左贡",km:84,up:1780,down:180,via:"东坝乡",pass:"觉巴山 3911"},
+ {id:"D11",type:"ride",route:"左贡 → 🛏邦达",km:107,up:1900,down:1420,via:"田妥镇",pass:"★ 东达山 5130 · 全线最高"},
+ {id:"D12",type:"ride",route:"邦达 → 🛏八宿",km:94,up:1540,down:2750,via:"怒江大桥",pass:"业拉山 4658 + 怒江 72 拐"},
+ {id:"D13",type:"ride",route:"八宿 → 🛏然乌",km:90,up:1710,down:880,via:"吉达乡、然乌湖",pass:"安久拉山 4475"},
+ {id:"D14",type:"ride",route:"然乌 → 🛏波密",km:129,up:0,down:1590,via:"松宗镇、玉许乡",warn:"整体下坡。"},
+ {id:"休整",type:"rest",route:"🛏波密",desc:"低海拔休整，全程中点回血。"},
+ {id:"D15",type:"ride",route:"波密 → 🛏通麦",km:89,up:0,down:870,via:"古乡镇",warn:"落脚 2100 m，全程最低的几晚之一。"},
+ {id:"D16",type:"ride",route:"通麦 → 🛏鲁朗",km:70,up:1800,down:0,via:"排龙乡"},
+ {id:"D17",type:"ride",route:"鲁朗 → 🛏林芝",km:76,up:1890,down:2570,via:"八一镇",pass:"色季拉山 4728"},
+ {id:"休整",type:"rest",route:"🛏林芝",desc:"休整补给，最后一个市级补给点。"},
+ {id:"D18",type:"ride",route:"林芝 → 🛏工布江达",km:127,up:770,down:0,via:"百巴镇、更章乡",warn:"尼洋河缓上坡。"},
+ {id:"D19",type:"ride",route:"工布江达 → 🛏松多",km:124,up:1120,down:0,via:"金达镇、加兴乡",warn:"落脚 4250 m，全程最高一夜，注意保暖。"},
+ {id:"D20",type:"ride",route:"松多 → 🛏墨竹工卡",km:82,up:1070,down:1650,via:"",pass:"米拉山 5013（隧道）· 最后一座大山"},
+ {id:"D21",type:"ride",route:"墨竹工卡 → 🛏拉萨",km:68,up:0,down:270,via:"达孜区、德庆镇",warn:"收官日，抵达拉萨 3650 m。"}
+];
+var PASSES=["二郎山隧道 2200","折多山 4298","高尔寺山 4412","剪子弯山 4659","卡子拉山 4718","海子山 4685","宗拉山 4150","拉乌山 4376","觉巴山 3911","东达山 5130 ★最高","业拉山 4658","安久拉山 4475","色季拉山 4728","米拉山 5013"];
+
+var zoom=1;
+var BASE_W=1900,BASE_H=340;
+function buildSVG(){
+  // Fixed internal coordinate system (1900x340). Zoom changes the element's
+  // real rendered pixel size, so line, dots AND label text all scale together.
+  var BW=BASE_W,BH=BASE_H,W=Math.round(BASE_W*zoom),H=Math.round(BASE_H*zoom),padL=52,padR=20,padT=26,padB=62;
+  var maxE=5500,minE=0;
+  function X(km){return padL+(km/2142)*(BW-padL-padR)}
+  function Y(e){return padT+(1-(e-minE)/(maxE-minE))*(BH-padT-padB)}
+  var pts=STOPS.map(function(s){return X(s.km).toFixed(1)+","+Y(s.elev).toFixed(1)}).join(" ");
+  var area=pts+" "+X(2142)+","+(BH-padB)+" "+X(0)+","+(BH-padB);
+  var grid="";
+  [0,1000,2000,3000,4000,5000].forEach(function(e){grid+='<line x1="'+padL+'" y1="'+Y(e)+'" x2="'+(BW-padR)+'" y2="'+Y(e)+'" stroke="#2a3a47" stroke-width="1"/><text x="6" y="'+(Y(e)+4)+'" fill="#9db0bd" font-size="12">'+e+'m</text>'});
+  // X axis: cumulative mileage ticks, using the same X(km) mapping as the route.
+  // Major ticks every 200 km with numbers, minor ticks every 100 km without numbers, endpoint 2142 labelled with unit.
+  var axisY=BH-padB;
+  grid+='<line x1="'+padL+'" y1="'+axisY+'" x2="'+(BW-padR)+'" y2="'+axisY+'" stroke="#3d5265" stroke-width="1.2"/>';
+  for(var k=0;k<=2100;k+=100){
+    var isMajor=(k%200===0);
+    var tx=X(k);
+    grid+='<line x1="'+tx+'" y1="'+axisY+'" x2="'+tx+'" y2="'+(axisY+(isMajor?10:6))+'" stroke="'+(isMajor?"#cfe0ea":"#5a7186")+'" stroke-width="'+(isMajor?1.4:1)+'"/>';
+    if(isMajor){grid+='<text x="'+tx+'" y="'+(axisY+26)+'" fill="#d7e6f0" font-size="12.5" font-weight="'+(k===0?600:500)+'" text-anchor="middle">'+k+'</text>'}
+  }
+  // endpoint 2142 (not on the 100 km grid)
+  grid+='<line x1="'+X(2142)+'" y1="'+axisY+'" x2="'+X(2142)+'" y2="'+(axisY+10)+'" stroke="#ffd28a" stroke-width="1.6"/>';
+  grid+='<text x="'+X(2142)+'" y="'+(axisY+26)+'" fill="#ffd28a" font-size="12.5" font-weight="700" text-anchor="end">2142 km</text>';
+  grid+='<text x="'+padL+'" y="'+(axisY+48)+'" fill="#7f95a6" font-size="11" text-anchor="start">累计里程（km） · 每小格 100 km</text>';
+  var dots="";
+  // Every stop is labelled (name above the dot, elevation below). Dense
+  // clusters (剪子弯/卡子拉/理塘, 宗拉/拉乌/芒康) used to print labels on top of
+  // each other, and an arbitrary km%300 rule silently dropped 13 overnight
+  // stops. Now each label greedily takes the first of two tiers whose
+  // horizontal span is still free, so neighbours stagger instead of
+  // overlapping; tier-1 names get a thin leader line back to their dot.
+  var nameRight=[-1e9,-1e9],elevRight=[-1e9,-1e9];
+  function pickTier(rights,cx,w){var t=0;while(t<1&&cx-w/2<rights[t]+3)t++;return t}
+  STOPS.forEach(function(s){
+    var c=s.type==="pass"?"#ff7a6b":"#3ecf8e";
+    var cx=X(s.km),cy=Y(s.elev);
+    var nw=s.name.length*13+6,ew=42;
+    var nt=pickTier(nameRight,cx,nw);nameRight[nt]=cx+nw/2;
+    var et=pickTier(elevRight,cx,ew);elevRight[et]=cx+ew/2;
+    var nameY=cy-10-nt*15,elevY=cy+20+et*13;
+    dots+='<g><circle cx="'+cx+'" cy="'+cy+'" r="'+(s.type==="pass"?5:4.5)+'" fill="'+c+'" stroke="#0e1318" stroke-width="1.5"><title>'+s.name+" "+s.elev+'m · '+s.day+'</title></circle>';
+    if(nt>0){dots+='<line x1="'+cx+'" y1="'+(cy-8)+'" x2="'+cx+'" y2="'+(nameY+3)+'" stroke="#5a7186" stroke-width="1"/>'}
+    dots+='<text x="'+cx+'" y="'+nameY+'" fill="#eef3f6" font-size="12.5" font-weight="600" text-anchor="middle">'+s.name+'</text><text x="'+cx+'" y="'+elevY+'" fill="#9db0bd" font-size="11.5" text-anchor="middle">'+s.elev+'m</text>';
+    dots+='</g>';
+  });
+  // Read-only owner stars from OWNER_SNAPSHOT.mapComments (posX/posY are 0-1 fractions of the full chart plane)
+  var stars="";
+  (OWNER_SNAPSHOT.mapComments||[]).forEach(function(mc,idx){
+    var sx=(Number(mc.posX)||0)*BW, sy=(Number(mc.posY)||0)*BH;
+    stars+='<g class="owner-star" data-star-idx="'+idx+'" style="cursor:pointer"><circle cx="'+sx+'" cy="'+sy+'" r="13" fill="transparent"/><text x="'+sx+'" y="'+(sy+6)+'" fill="#ffd23e" font-size="19" text-anchor="middle" stroke="#0e1318" stroke-width="0.6" style="pointer-events:none">★</text><title>'+(mc.placeLabel?mc.placeLabel+" · ":"")+'Ha 的标记（点开看）</title></g>';
+  });
+  var svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+BW+' '+BH+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="G318 海拔剖面图" style="width:'+W+'px;height:'+H+'px;max-width:none;max-height:none;display:block">'+grid+'<polygon points="'+area+'" fill="rgba(232,163,61,.13)"/><polyline points="'+pts+'" fill="none" stroke="#e8a33d" stroke-width="2.5" stroke-linejoin="round"/>'+dots+stars+'</svg>';
+  return '<div class="chart-stage" style="width:'+W+'px;height:'+H+'px;max-width:none"><div class="chart-content" style="width:'+W+'px;height:'+H+'px;max-width:none">'+svg+'</div></div>';
+}
+/* Hybrid zoom: while a pinch is in flight, the already-rendered chart layer is
+   only stretched with a GPU CSS transform, and the plain stage div's size is
+   updated so the scroll range follows — the SVG itself is NOT rebuilt, so no
+   re-layout/repaint of the big SVG per move event. Once the gesture settles
+   (touch end, or ~220ms after the last move) the SVG is rebuilt exactly once
+   at the final zoom so text is crisp again, the transform resets, and the
+   scroll position is re-anchored to the same content point. */
+var dispZoom=1; // zoom currently on screen (== zoom while settled)
+var settleTimer=null;
+var lastPinchEnd=0;
+function updateZoomLabels(){document.querySelectorAll("[data-zval]").forEach(function(el){el.textContent=Math.round(dispZoom*100)+"%"})}
+function render(anchor){
+  // Preserve each scroller's relative position so zooming keeps the same stretch of road in view, only bigger.
+  var scrollers=[document.getElementById("mainScroll"),document.getElementById("fsScroll")];
+  var saved=scrollers.map(function(el){return {fx:el.scrollWidth>el.clientWidth?(el.scrollLeft+el.clientWidth/2)/el.scrollWidth:0,fy:el.scrollHeight>el.clientHeight?(el.scrollTop+el.clientHeight/2)/el.scrollHeight:0}});
+  document.getElementById("mainChart").innerHTML=buildSVG();document.getElementById("fsChart").innerHTML=buildSVG();
+  updateZoomLabels();
+  scrollers.forEach(function(el,i){
+    if(anchor&&anchor.el===el){el.scrollLeft=anchor.bx*zoom-anchor.cx;el.scrollTop=anchor.by*zoom-anchor.cy}
+    else{if(el.scrollWidth>el.clientWidth)el.scrollLeft=saved[i].fx*el.scrollWidth-el.clientWidth/2;if(el.scrollHeight>el.clientHeight)el.scrollTop=saved[i].fy*el.scrollHeight-el.clientHeight/2}
+  });
+}
+function applyPreview(){
+  // Gesture phase: stretch the rendered layer only. Stage size = cheap layout
+  // on a plain div; transform scale = GPU composite. No SVG rebuild.
+  [document.getElementById("mainChart"),document.getElementById("fsChart")].forEach(function(root){
+    var st=root.querySelector(".chart-stage"),ct=root.querySelector(".chart-content");
+    if(!st||!ct)return;
+    st.style.width=Math.round(BASE_W*dispZoom)+"px";st.style.height=Math.round(BASE_H*dispZoom)+"px";
+    ct.style.transform="scale("+(dispZoom/zoom)+")";
+  });
+  updateZoomLabels();
+}
+function setDispZoom(z,g){
+  dispZoom=Math.min(3,Math.max(1,z));
+  applyPreview();
+  if(g&&!g.noAnchor){g.el.scrollLeft=g.bx*dispZoom-g.cx;g.el.scrollTop=g.by*dispZoom-g.cy}
+}
+function commitZoom(g){
+  if(settleTimer){clearTimeout(settleTimer);settleTimer=null}
+  if(dispZoom===zoom){applyPreview();return}
+  zoom=dispZoom;
+  render(g&&!g.noAnchor?g:null);
+}
+function setZoom(z){dispZoom=Math.min(3,Math.max(1,z));commitZoom(null)}
+// toolbar buttons (both toolbars): single steps commit directly — one rebuild, no gesture phase needed
+document.querySelectorAll("[data-z]").forEach(function(b){b.addEventListener("click",function(){var a=b.getAttribute("data-z");if(a==="in")setZoom(dispZoom+0.5);else if(a==="out")setZoom(dispZoom-0.5);else setZoom(1)})});
+// pinch on both scroll areas: transform-only while moving, one commit rebuild on settle
+function addPinch(el){
+  var g=null;
+  el.addEventListener("touchstart",function(e){
+    if(e.touches.length===2){
+      if(settleTimer){clearTimeout(settleTimer);settleTimer=null}
+      var r=el.getBoundingClientRect();
+      var cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+      var dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;
+      // In the rotated fullscreen state the scroller's local axes are turned, so skip anchor math there and keep the view centre instead.
+      var noA=(typeof rotated!=="undefined"&&rotated&&el.id==="fsScroll");
+      g={d0:Math.hypot(dx,dy),z0:dispZoom,bx:(el.scrollLeft+cx)/dispZoom,by:(el.scrollTop+cy)/dispZoom,cx:cx,cy:cy,el:el,noAnchor:noA};
+    }
+  },{passive:true});
+  el.addEventListener("touchmove",function(e){
+    if(e.touches.length===2&&g){
+      e.preventDefault();
+      var r=el.getBoundingClientRect();
+      g.cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;g.cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+      var dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;
+      setDispZoom(g.z0*(Math.hypot(dx,dy)/g.d0),g);
+      if(settleTimer)clearTimeout(settleTimer);
+      settleTimer=setTimeout(function(){settleTimer=null;commitZoom(g)},220);
+    }
+  },{passive:false});
+  function end(e){if(g&&e.touches.length<2){lastPinchEnd=Date.now();commitZoom(g);g=null}}
+  el.addEventListener("touchend",end);el.addEventListener("touchcancel",end);
+}
+addPinch(document.getElementById("mainScroll"));addPinch(document.getElementById("fsScroll"));
+// a two-finger gesture must never leak into a click on the chart
+[document.getElementById("mainScroll"),document.getElementById("fsScroll")].forEach(function(el){
+  el.addEventListener("click",function(e){if(Date.now()-lastPinchEnd<350){e.preventDefault();e.stopPropagation()}},true);
+});
+// fullscreen + rotate
+var overlay=document.getElementById("overlay"),rotWrap=document.getElementById("rotWrap"),rotated=false;
+function applyRot(){
+  if(rotated){
+    var w=window.innerWidth,h=window.innerHeight;
+    rotWrap.style.width=h+"px";rotWrap.style.height=w+"px";
+  }else{rotWrap.style.width="";rotWrap.style.height=""}
+  rotWrap.classList.toggle("rot",rotated);
+  document.getElementById("rotBtn").textContent=rotated?"⟳ 转回竖屏":"⟳ 旋转 90°";
+}
+document.getElementById("openFs").addEventListener("click",function(){overlay.classList.add("open");render()});
+document.getElementById("closeFs").addEventListener("click",function(){overlay.classList.remove("open");rotated=false;applyRot()});
+document.getElementById("rotBtn").addEventListener("click",function(){rotated=!rotated;applyRot()});
+window.addEventListener("resize",function(){if(rotated)applyRot()});
+// days
+var grid=document.getElementById("dayGrid");
+DAYS.forEach(function(d,i){
+  var el=document.createElement("article");el.className="day"+(d.type==="rest"?" rest":"");el.dataset.type=d.type;el.id="day-"+i;
+  if(d.type==="rest"){el.innerHTML='<div class="day-head"><span class="day-id">休整日</span></div><div class="route">'+d.route+'</div><p class="rest-desc">'+d.desc+'</p>'}
+  else{el.innerHTML='<div class="day-head"><span class="day-id">'+d.id+'</span><span style="color:var(--muted);font-size:13px">'+d.km+' km</span></div><div class="route">'+d.route+'</div><div class="metrics"><span>距离 <b>'+d.km+' km</b></span><span>↑ <b>'+d.up.toLocaleString()+' m</b></span><span>↓ <b>'+d.down.toLocaleString()+' m</b></span></div>'+(d.via?'<div class="via">途经：<b>'+d.via+'</b></div>':"")+(d.pass?'<div><span class="pass">⛰ '+d.pass+'</span></div>':"")+(d.warn?'<div class="warn">⚠ '+d.warn+'</div>':"")}
+  grid.appendChild(el);
+});
+document.querySelectorAll("[data-f]").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("[data-f]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");var f=b.getAttribute("data-f");document.querySelectorAll(".day").forEach(function(c){c.style.display=(f==="all"||c.dataset.type===f)?"":"none"})})});
+var pl=document.getElementById("passList");
+PASSES.forEach(function(p){var s=document.createElement("span");s.className="pill"+(p.indexOf("★")>-1?" top":"");s.textContent=p;pl.appendChild(s)});
+
+/* ---------- Public showcase: progress, timeline, stars, Twikoo ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mediaSrc(m){return m&&(m.url||m.dataUri)||""}
+function mediaHTML(media,thumb){
+  if(!media||!media.length)return "";
+  var h='<div class="timeline-media">';
+  media.forEach(function(m){var src=mediaSrc(m);if(!src)return;
+    if(m.type==="audio"){h+='<audio controls preload="metadata" src="'+esc(src)+'"></audio>'}
+    else{h+='<img src="'+esc(src)+'" alt="'+esc(m.caption||"Ha 发布的照片")+'" data-full="'+esc(src)+'" loading="lazy">'}
+  });
+  return h+"</div>";
+}
+function destOf(day){var s=STOPS.filter(function(x){return x.type==="sleep"&&(x.day===day||x.day.indexOf(day+" ")===0||x.day.indexOf(day+" ·")===0)});return s.length?s[s.length-1].name:""}
+// Progress banner
+(function(){
+  var done=(OWNER_SNAPSHOT.doneDays||[]).filter(function(id){return DAYS.some(function(d){return d.id===id&&d.type==="ride"})});
+  if(!done.length)return;
+  var total=0;done.forEach(function(id){var d=DAYS.filter(function(x){return x.id===id})[0];if(d)total+=d.km||0});
+  var last=done.slice().sort(function(a,b){return parseInt(a.slice(1))-parseInt(b.slice(1))}).pop();
+  var here=destOf(last)||last;
+  var nextDay=DAYS.filter(function(d){return d.type==="ride"&&done.indexOf(d.id)<0}).sort(function(a,b){return parseInt(a.id.slice(1))-parseInt(b.id.slice(1))})[0];
+  var nextName=nextDay?(destOf(nextDay.id)||nextDay.route):"拉萨 · 已抵达";
+  document.getElementById("progressText").textContent="已骑到 "+here+" — 下面能看到他这一路的打卡、备注和照片。";
+  document.getElementById("progressStats").style.display="flex";
+  document.getElementById("pDone").textContent=done.length+" / 21 天";
+  document.getElementById("pKm").textContent=total.toLocaleString()+" km";
+  document.getElementById("pHere").textContent=here;
+  document.getElementById("pNext").textContent=nextName;
+})();
+// Timeline: aggregate by day (notes + done), then Ha's board comments, then map comments without a day
+(function(){
+  var list=document.getElementById("timelineList");if(!list)return;
+  var items=[];
+  var notes=OWNER_SNAPSHOT.dayNotes||{};
+  Object.keys(notes).forEach(function(day){var n=notes[day]||{};items.push({sort:parseInt((day||"D0").replace(/\D/g,""))||0,title:day+" · "+(DAYS.filter(function(d){return d.id===day})[0]||{}).route||day,text:n.text||"",media:n.media||[],done:(OWNER_SNAPSHOT.doneDays||[]).indexOf(day)>-1,time:n.time||""})});
+  (OWNER_SNAPSHOT.doneDays||[]).forEach(function(day){if(!notes[day]){var d=DAYS.filter(function(x){return x.id===day})[0];if(d)items.push({sort:parseInt(day.slice(1))||0,title:day+" · "+d.route,text:"已打卡完成这一天。",media:[],done:true,time:""})}});
+  items.sort(function(a,b){return a.sort-b.sort});
+  var html=items.map(function(it){return '<article class="timeline-item"><h3>'+esc(it.title)+(it.done?'<span class="done-badge">✓ 已完成</span>':"")+'</h3>'+(it.time?'<div class="t-time">'+esc(it.time)+'</div>':"")+'<div style="white-space:pre-wrap;margin-top:6px">'+esc(it.text)+'</div>'+mediaHTML(it.media)+'</article>'}).join("");
+  var board=(OWNER_SNAPSHOT.comments||[]).map(function(c){return '<article class="timeline-item"><h3>💬 Ha 的留言</h3>'+(c.time?'<div class="t-time">'+esc(c.time)+'</div>':"")+'<div style="white-space:pre-wrap;margin-top:6px">'+esc(c.text||"")+'</div>'+mediaHTML(c.media||[])+'</article>'}).join("");
+  var stars=(OWNER_SNAPSHOT.mapComments||[]).map(function(c){return '<article class="timeline-item"><h3>★ 图上标记'+(c.placeLabel?' · '+esc(c.placeLabel):"")+'</h3>'+(c.time?'<div class="t-time">'+esc(c.time)+'</div>':"")+'<div style="white-space:pre-wrap;margin-top:6px">'+esc(c.text||"")+'</div>'+mediaHTML(c.media||[])+'</article>'}).join("");
+  html=html+board+stars;
+  if(html)list.innerHTML=html;
+  list.querySelectorAll("img[data-full]").forEach(function(img){img.addEventListener("click",function(){document.getElementById("lightboxImg").src=img.getAttribute("data-full");document.getElementById("lightbox").classList.add("open")})});
+})();
+document.getElementById("lightbox").addEventListener("click",function(){this.classList.remove("open")});
+// Read-only star popup (event delegation survives render() rebuilds)
+function openStar(idx){
+  var mc=(OWNER_SNAPSHOT.mapComments||[])[idx];if(!mc)return;
+  document.getElementById("starPopTitle").textContent="★ "+(mc.placeLabel||"Ha 的标记");
+  document.getElementById("starPopTime").textContent=mc.time||"";
+  document.getElementById("starPopBody").textContent=mc.text||"";
+  var mh="";(mc.media||[]).forEach(function(m){var src=mediaSrc(m);if(!src)return;mh+=m.type==="audio"?'<audio controls src="'+esc(src)+'"></audio>':'<img src="'+esc(src)+'" alt="'+esc(m.caption||"标记照片")+'">'});
+  document.getElementById("starPopMedia").innerHTML=mh;
+  document.getElementById("starPop").classList.add("open");
+}
+document.addEventListener("click",function(e){var g=e.target.closest?e.target.closest(".owner-star"):null;if(g){e.preventDefault();e.stopPropagation();openStar(parseInt(g.getAttribute("data-star-idx"),10))}},true);
+document.getElementById("starPopClose").addEventListener("click",function(){document.getElementById("starPop").classList.remove("open")});
+document.getElementById("starPop").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+// Twikoo visitor comments (v2.0.17). Primary CDN: npmmirror (domestic mirror);
+// on error, or if window.twikoo is still missing after a timeout, fall back to
+// jsDelivr. If both fail, show a friendly note inside the comment box only.
+(function(){
+  var ENV_ID="https://g318-go.netlify.app/.netlify/functions/twikoo";
+  var SOURCES=[
+    "https://registry.npmmirror.com/twikoo/2.0.17/files/dist/twikoo.min.js",
+    "https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.min.js"
+  ];
+  var box=document.getElementById("tcomment");if(!box)return;
+  function showFail(){
+    box.innerHTML='<div class="comment-placeholder">留言区加载失败，请检查网络后刷新。</div>';
+  }
+  function init(){
+    try{twikoo.init({envId:ENV_ID,el:"#tcomment",lang:"zh-CN"})}catch(e){showFail()}
+  }
+  function load(i){
+    if(window.twikoo){init();return}
+    if(i>=SOURCES.length){showFail();return}
+    var done=false;
+    var timer=setTimeout(function(){if(done)return;done=true;load(i+1)},8000);
+    var s=document.createElement("script");
+    s.src=SOURCES[i];s.async=true;
+    s.onload=function(){
+      if(done)return;done=true;clearTimeout(timer);
+      if(window.twikoo){init()}else{load(i+1)}
+    };
+    s.onerror=function(){
+      if(done)return;done=true;clearTimeout(timer);load(i+1)
+    };
+    document.body.appendChild(s);
+  }
+  load(0);
+})();
+render();
+</script>
+</body>
 </html>
