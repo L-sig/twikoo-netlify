@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "twikoo-netlify": "latest"
+    "twikoo-netlify": "latest",
+    "heic-convert": "^2.1.0"
   },
   "engines": {
     "node": ">=22.12.0"
